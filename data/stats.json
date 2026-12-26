@@ -1,0 +1,139 @@
+{
+  "format": "PackedPos (36 bytes little-endian, no header, per SPEC.md)",
+  "sources": [
+    {
+      "name": "PGN Mentor Grandmaster Player Collections (50 players)",
+      "url_template": "https://www.pgnmentor.com/players/<Player>.zip",
+      "archive_count": 50,
+      "players": [
+        "Abdusattorov",
+        "Adams",
+        "Alekhine",
+        "Anand",
+        "Aronian",
+        "Botvinnik",
+        "Bronstein",
+        "Capablanca",
+        "Carlsen",
+        "Caruana",
+        "Ding",
+        "Duda",
+        "Euwe",
+        "Firouzja",
+        "Fischer",
+        "Gelfand",
+        "Giri",
+        "Grischuk",
+        "Gukesh",
+        "Ivanchuk",
+        "Kamsky",
+        "Karjakin",
+        "Karpov",
+        "Kasparov",
+        "Keres",
+        "Korchnoi",
+        "Kramnik",
+        "Larsen",
+        "Lasker",
+        "Leko",
+        "Mamedyarov",
+        "Morphy",
+        "Nakamura",
+        "Nepomniachtchi",
+        "Nimzowitsch",
+        "Petrosian",
+        "PolgarJ",
+        "Praggnanandhaa",
+        "Radjabov",
+        "Rubinstein",
+        "Shirov",
+        "Short",
+        "Smyslov",
+        "So",
+        "Spassky",
+        "Steinitz",
+        "Svidler",
+        "Tal",
+        "Topalov",
+        "VachierLagrave"
+      ],
+      "archive_bytes": 38732828,
+      "unique_games_parsed": 147623,
+      "approx_positions_before_split": 4569821
+    },
+    {
+      "name": "Lichess Elite Database (August 2020, 2400+ vs 2200+)",
+      "url": "https://database.nikonoel.fr/lichess_elite_2020-08.zip",
+      "archive_bytes": 103386214,
+      "unique_games_parsed": 376685,
+      "approx_positions_before_split": 11407903
+    }
+  ],
+  "packing_config": {
+    "min_ply": 8,
+    "max_ply": 200,
+    "min_pieces": 4,
+    "max_per_game": 32,
+    "quiet_only": true,
+    "val_split_pct_of_games": 1.7,
+    "deduplicated_by_movetext_hash": true,
+    "shuffled_in_ram": true,
+    "seed": 20261226
+  },
+  "total_games": 552079,
+  "parsed_games": 524308,
+  "skipped_result": 191,
+  "skipped_variant": 0,
+  "skipped_elo": 0,
+  "skipped_fen": 0,
+  "skipped_san": 1,
+  "skipped_short": 1765,
+  "skipped_dup": 25814,
+  "total_moves": 44321445,
+  "train_games": 515432,
+  "val_games": 8876,
+  "train_positions": 15707043,
+  "val_positions": 270681,
+  "train_wdl": {
+    "white_win": 6946526,
+    "draw": 2735164,
+    "black_win": 6025353
+  },
+  "train_wdl_pct": {
+    "white_win": 44.23,
+    "draw": 17.41,
+    "black_win": 38.36
+  },
+  "val_wdl": {
+    "white_win": 120237,
+    "draw": 46122,
+    "black_win": 104322
+  },
+  "val_wdl_pct": {
+    "white_win": 44.42,
+    "draw": 17.04,
+    "black_win": 38.54
+  },
+  "train_file_bytes": 565453548,
+  "train_file_mb": 539.26,
+  "val_file_bytes": 9744516,
+  "val_file_mb": 9.29,
+  "kept_raw_archives_mb": 135.54,
+  "verification": {
+    "status": "PASS",
+    "positions_bin_bad_records": 0,
+    "val_bin_bad_records": 0,
+    "positions_bin_quiet_pct": 100.0,
+    "val_bin_quiet_pct": 100.0,
+    "positions_bin_stm_pct": {
+      "white": 50.55,
+      "black": 49.45
+    },
+    "val_bin_stm_pct": {
+      "white": 50.54,
+      "black": 49.46
+    },
+    "positions_bin_avg_ply": 45.92,
+    "val_bin_avg_ply": 45.69
+  }
+}

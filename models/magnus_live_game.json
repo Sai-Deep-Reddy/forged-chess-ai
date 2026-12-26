@@ -1,0 +1,128 @@
+{
+  "url": "https://www.chess.com/play/computer/world-champion-carlsen",
+  "engine_color": "w",
+  "movetime_ms": 500,
+  "result": "*",
+  "plies": 10,
+  "moves": [
+    "e2e4",
+    "c7c5",
+    "b1a3",
+    "b8c6",
+    "f1b5",
+    "d7d5",
+    "d2d3",
+    "d5e4",
+    "b5c6",
+    "b7c6"
+  ],
+  "san_moves": [
+    "e4",
+    "c5",
+    "Na3",
+    "Nc6",
+    "Bb5",
+    "d5",
+    "d3",
+    "dxe4",
+    "Bxc6",
+    "bxc6"
+  ],
+  "log": [
+    {
+      "ply": 1,
+      "side": "w",
+      "uci": "e2e4",
+      "san": "e4",
+      "depth": 9,
+      "score_cp": 39,
+      "mate": null,
+      "nodes": 299512,
+      "nps": 1011864,
+      "time_ms": 296,
+      "pv": "e2e4 d7d5 e4d5 d8d5 b1c3 d5c6"
+    },
+    {
+      "ply": 2,
+      "side": "b",
+      "uci": "c7c5",
+      "san": "c5"
+    },
+    {
+      "ply": 3,
+      "side": "w",
+      "uci": "b1a3",
+      "san": "Na3",
+      "depth": 7,
+      "score_cp": 79,
+      "mate": null,
+      "nodes": 146109,
+      "nps": 712726,
+      "time_ms": 205,
+      "pv": "b1a3 b8c6 f2f4 g7g6 d1f3 g8f6"
+    },
+    {
+      "ply": 4,
+      "side": "b",
+      "uci": "b8c6",
+      "san": "Nc6"
+    },
+    {
+      "ply": 5,
+      "side": "w",
+      "uci": "f1b5",
+      "san": "Bb5",
+      "depth": 9,
+      "score_cp": 23,
+      "mate": null,
+      "nodes": 303680,
+      "nps": 667428,
+      "time_ms": 455,
+      "pv": "f1b5 g8f6 d2d3 c6d4 g1e2 d4b5"
+    },
+    {
+      "ply": 6,
+      "side": "b",
+      "uci": "d7d5",
+      "san": "d5"
+    },
+    {
+      "ply": 7,
+      "side": "w",
+      "uci": "d2d3",
+      "san": "d3",
+      "depth": 10,
+      "score_cp": 24,
+      "mate": null,
+      "nodes": 592666,
+      "nps": 1247717,
+      "time_ms": 475,
+      "pv": "d2d3 a7a6 b5c6 b7c6 c1d2 e7e5"
+    },
+    {
+      "ply": 8,
+      "side": "b",
+      "uci": "d5e4",
+      "san": "dxe4"
+    },
+    {
+      "ply": 9,
+      "side": "w",
+      "uci": "b5c6",
+      "san": "Bxc6",
+      "depth": 10,
+      "score_cp": 129,
+      "mate": null,
+      "nodes": 270629,
+      "nps": 1013591,
+      "time_ms": 267,
+      "pv": "b5c6 b7c6 d3e4 d8b6 g1f3 c8a6"
+    },
+    {
+      "ply": 10,
+      "side": "b",
+      "uci": "b7c6",
+      "san": "bxc6"
+    }
+  ]
+}

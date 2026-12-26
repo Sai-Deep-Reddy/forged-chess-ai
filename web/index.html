@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>FORGED Chess AI — NNUE vs PeSTO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Lato:wght@400;600;700&family=Red+Hat+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="26" height="26" fill="none">
+            <rect x="1.5" y="1.5" width="29" height="29" rx="7" stroke="#363023" fill="#1A1C1E"/>
+            <path d="M9.5 24.5h13v-2.2h-13v2.2Zm1.4-3.7h10.2l-1-6.2c1.6-1 2.4-2.8 1.9-4.6-.5-2-2.2-3.4-4.4-3.6L16.3 5l-1.9 1.7c-2.2.7-3.6 2.5-3.6 4.8 0 1.4.6 2.7 1.6 3.5l-1.5 5.8Z" fill="#E6C275"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <span class="brand-title">FORGED Chess</span>
+          <span class="brand-sub">Local C++17 NNUE Engine</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div id="engine-status-pill" class="status-pill status-loading" role="status" aria-live="polite">
+          <span class="status-dot"></span>
+          <span id="engine-status-text">Connecting...</span>
+        </div>
+        <button id="btn-maximize-top" class="topbar-btn" type="button" title="Maximize & fit chessboard (F)" aria-label="Maximize chessboard" aria-pressed="false">
+          <svg class="icon-expand" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          <svg class="icon-compress hidden" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 14 10 14 10 20"></polyline>
+            <polyline points="20 10 14 10 14 4"></polyline>
+            <line x1="14" y1="10" x2="21" y2="3"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          <span id="btn-maximize-top-label">Maximize</span>
+        </button>
+        <button id="btn-sound-top" class="icon-btn" type="button" title="Toggle sound" aria-label="Toggle sound" aria-pressed="true">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="banner-alert" class="banner-alert hidden" role="alert">
+      <span id="banner-alert-text"></span>
+      <button id="banner-alert-dismiss" class="banner-close" type="button" aria-label="Dismiss">&times;</button>
+    </div>
+
+    <main class="workspace">
+      <section class="board-column" aria-label="Chessboard">
+        <!-- Top Player Bar -->
+        <div class="player-bar player-bar-top" id="player-bar-top">
+          <div class="player-identity">
+            <span class="color-swatch" id="swatch-top"></span>
+            <span class="player-name" id="name-top">Engine (Black)</span>
+            <span class="turn-chip hidden" id="turn-top">Thinking...</span>
+          </div>
+          <div class="material-row">
+            <div class="captured-strip" id="captured-top" aria-label="Captured pieces"></div>
+            <span class="material-delta" id="delta-top"></span>
+          </div>
+        </div>
+
+        <!-- Eval Bar -->
+        <div class="eval-bar-wrap" title="Evaluation from White's perspective">
+          <div class="eval-bar" id="eval-bar" aria-label="Position evaluation">
+            <div class="eval-fill-white" id="eval-fill-white"></div>
+            <div class="eval-midline"></div>
+            <span class="eval-label eval-label-top" id="eval-label-top"></span>
+            <span class="eval-label eval-label-bottom" id="eval-label-bottom">0.0</span>
+          </div>
+        </div>
+
+        <!-- Board Frame -->
+        <div class="board-frame">
+          <div class="board" id="board" role="grid" aria-label="Chess board"></div>
+          <svg id="hint-arrow-layer" class="hint-arrow-layer" viewBox="0 0 800 800" aria-hidden="true"></svg>
+          <div id="move-anim-layer" class="move-anim-layer" aria-hidden="true"></div>
+
+          <!-- Promotion Picker Overlay -->
+          <div id="promo-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Choose promotion piece">
+            <div class="promo-card">
+              <p class="promo-title">Promote Pawn</p>
+              <div class="promo-choices" id="promo-choices"></div>
+            </div>
+          </div>
+
+          <!-- Game Over Overlay -->
+          <div id="gameover-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Game over">
+            <div class="gameover-card">
+              <span class="gameover-kicker" id="gameover-kicker">Game Complete</span>
+              <h2 class="gameover-title" id="gameover-title">Checkmate</h2>
+              <p class="gameover-sub" id="gameover-sub">White wins by checkmate.</p>
+              <div class="gameover-actions">
+                <button id="btn-play-again" class="btn btn-primary" type="button">Play Again</button>
+                <button id="btn-review-board" class="btn btn-secondary" type="button">Inspect Board</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact Side Game Toolbar -->
+        <div class="board-actions-rail" role="toolbar" aria-label="Quick board actions">
+          <button id="btn-side-maximize" class="rail-btn rail-btn-accent" type="button" title="Maximize & fit board (F)" aria-label="Maximize chessboard" aria-pressed="false">
+            <svg class="icon-expand" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <polyline points="9 21 3 21 3 15"></polyline>
+              <line x1="21" y1="3" x2="14" y2="10"></line>
+              <line x1="3" y1="21" x2="10" y2="14"></line>
+            </svg>
+            <svg class="icon-compress hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="4 14 10 14 10 20"></polyline>
+              <polyline points="20 10 14 10 14 4"></polyline>
+              <line x1="14" y1="10" x2="21" y2="3"></line>
+              <line x1="3" y1="21" x2="10" y2="14"></line>
+            </svg>
+            <span id="btn-side-max-label">Max</span>
+          </button>
+
+          <button id="btn-side-undo" class="rail-btn" type="button" title="Undo move (Ctrl+Z)" aria-label="Undo move">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 14 4 9l5-5"></path>
+              <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"></path>
+            </svg>
+            <span>Undo</span>
+          </button>
+
+          <button id="btn-side-hint" class="rail-btn" type="button" title="Show engine hint (H)" aria-label="Show hint">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18h6"></path>
+              <path d="M10 22h4"></path>
+              <path d="M12 2a7 7 0 0 0-4 12.74V17h8v-2.26A7 7 0 0 0 12 2z"></path>
+            </svg>
+            <span>Hint</span>
+          </button>
+
+          <button id="btn-side-flip" class="rail-btn" type="button" title="Flip board (X)" aria-label="Flip board">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="17 1 21 5 17 9"></polyline>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+              <polyline points="7 23 3 19 7 15"></polyline>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+            </svg>
+            <span>Flip</span>
+          </button>
+
+          <button id="btn-side-pause" class="rail-btn hidden" type="button" title="Pause / Resume watch mode" aria-label="Pause or resume">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+              <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+            </svg>
+            <span id="btn-side-pause-label">Pause</span>
+          </button>
+
+          <button id="btn-side-new" class="rail-btn" type="button" title="Start new game" aria-label="New game">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"></path>
+              <polyline points="21 3 21 8 16 8"></polyline>
+            </svg>
+            <span>New</span>
+          </button>
+
+          <button id="btn-side-sound" class="rail-btn" type="button" title="Toggle sound" aria-label="Toggle sound" aria-pressed="true">
+            <svg id="icon-side-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+            <svg id="icon-side-sound-off" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+            <span>Sound</span>
+          </button>
+
+          <div class="rail-mini-stat" id="rail-mini-stat" title="Current evaluation & search depth">
+            <span class="rail-mini-eval" id="rail-mini-eval">0.0</span>
+            <span class="rail-mini-depth" id="rail-mini-depth">d—</span>
+            <span class="rail-mini-tag" id="rail-mini-tag">PeSTO</span>
+          </div>
+        </div>
+
+        <!-- Bottom Player Bar -->
+        <div class="player-bar player-bar-bottom" id="player-bar-bottom">
+          <div class="player-identity">
+            <span class="color-swatch" id="swatch-bottom"></span>
+            <span class="player-name" id="name-bottom">You (White)</span>
+            <span class="turn-chip" id="turn-bottom">Your move</span>
+          </div>
+          <div class="material-row">
+            <div class="captured-strip" id="captured-bottom" aria-label="Captured pieces"></div>
+            <span class="material-delta" id="delta-bottom"></span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side-rail" aria-label="Game controls and telemetry">
+        <!-- Controls Card -->
+        <section class="panel controls-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Match Setup</h2>
+            <span class="panel-badge" id="game-status-badge">Ready</span>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">Play As</span>
+            <div class="segmented" id="mode-selector" role="group" aria-label="Select side">
+              <button type="button" class="seg-btn active" data-mode="white">White</button>
+              <button type="button" class="seg-btn" data-mode="black">Black</button>
+              <button type="button" class="seg-btn" data-mode="watch">Watch</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <span class="control-label">Evaluator</span>
+              <span class="mini-note" id="nnue-status-note">Checking NNUE...</span>
+            </div>
+            <div class="segmented" id="eval-selector" role="group" aria-label="Select evaluator">
+              <button type="button" class="seg-btn" data-eval="nnue" id="btn-eval-nnue">Trained NNUE</button>
+              <button type="button" class="seg-btn active" data-eval="pesto" id="btn-eval-pesto">PeSTO Baseline</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">Engine Time</span>
+            <div class="segmented segmented-4" id="time-selector" role="group" aria-label="Select engine think time">
+              <button type="button" class="seg-btn" data-time="150">Instant<small>0.15s</small></button>
+              <button type="button" class="seg-btn active" data-time="600">Balanced<small>0.6s</small></button>
+              <button type="button" class="seg-btn" data-time="1500">Strong<small>1.5s</small></button>
+              <button type="button" class="seg-btn" data-time="3000">Deep<small>3.0s</small></button>
+            </div>
+          </div>
+
+          <div class="action-grid">
+            <button id="btn-new-game" class="btn btn-primary" type="button">New Game</button>
+            <button id="btn-undo" class="btn btn-secondary" type="button">Undo</button>
+            <button id="btn-flip" class="btn btn-secondary" type="button">Flip</button>
+            <button id="btn-pause" class="btn btn-secondary hidden" type="button">Pause</button>
+            <button id="btn-hint" class="btn btn-secondary" type="button">Hint</button>
+          </div>
+        </section>
+
+        <!-- Telemetry Card -->
+        <section class="panel telemetry-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Engine Telemetry</h2>
+            <span class="panel-tag" id="active-eval-tag">PeSTO</span>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-cell">
+              <span class="metric-label">Eval</span>
+              <span class="metric-value metric-accent" id="stat-eval">0.0</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">Depth</span>
+              <span class="metric-value" id="stat-depth">—</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">Nodes</span>
+              <span class="metric-value" id="stat-nodes">—</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">NPS</span>
+              <span class="metric-value" id="stat-nps">—</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">Time</span>
+              <span class="metric-value" id="stat-time">—</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">Legal</span>
+              <span class="metric-value" id="stat-legal">20</span>
+            </div>
+          </div>
+
+          <div class="pv-box">
+            <span class="pv-label">PV</span>
+            <div class="pv-line" id="stat-pv">Make a move to begin search.</div>
+          </div>
+
+          <div class="model-meta" id="model-meta">
+            <span>100% local in your browser &middot; Zero cloud telemetry.</span>
+          </div>
+        </section>
+
+        <!-- Move History Card -->
+        <section class="panel history-panel">
+          <div class="panel-header">
+            <div class="history-title-wrap">
+              <h2 class="panel-title">Moves</h2>
+              <button id="moves-ply-badge" class="ply-badge hidden" type="button" title="Jump back to live position (End)"></button>
+            </div>
+            <div class="history-tools">
+              <div class="nav-btn-group" role="group" aria-label="Navigate move history">
+                <button id="btn-mv-first" class="nav-btn" type="button" title="Start position (Home)" aria-label="First move" disabled>
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="6" y1="5" x2="6" y2="19"></line>
+                    <polyline points="17 6 11 12 17 18"></polyline>
+                  </svg>
+                </button>
+                <button id="btn-mv-prev" class="nav-btn" type="button" title="Previous move (←)" aria-label="Previous move" disabled>
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                  </svg>
+                </button>
+                <button id="btn-mv-next" class="nav-btn" type="button" title="Next move (→)" aria-label="Next move" disabled>
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                  </svg>
+                </button>
+                <button id="btn-mv-last" class="nav-btn" type="button" title="Latest move (End)" aria-label="Latest move" disabled>
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="7 6 13 12 7 18"></polyline>
+                    <line x1="18" y1="5" x2="18" y2="19"></line>
+                  </svg>
+                </button>
+              </div>
+              <button id="btn-copy-pgn" class="link-btn" type="button" title="Copy PGN to clipboard">PGN</button>
+            </div>
+          </div>
+          <div class="moves-scroll" id="moves-scroll">
+            <div class="moves-empty" id="moves-empty">No moves played yet.</div>
+            <table class="moves-table hidden" id="moves-table">
+              <tbody id="moves-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

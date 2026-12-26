@@ -1,0 +1,29 @@
+{
+  "name_a": "NNUE",
+  "name_b": "PeSTO",
+  "cmd_a": "engine\\engine.exe --nnue models\\nnue.bin",
+  "cmd_b": "engine\\engine.exe --pesto",
+  "pairs": 32,
+  "games": 64,
+  "movetime_ms": 100,
+  "depth": 0,
+  "wins_a": 15,
+  "draws": 21,
+  "losses_a": 28,
+  "score_a": 0.3984375,
+  "elo": -71.5682196298182,
+  "elo_err_95": 71.62830286577125,
+  "elo_ci_95": [
+    -146.23328058445114,
+    -2.976674852908644
+  ],
+  "los": 0.023712692754370546,
+  "reasons": {
+    "checkmate": 43,
+    "max_plies_draw": 11,
+    "draw_rep": 6,
+    "draw_material": 3,
+    "stalemate": 1
+  },
+  "elapsed_sec": 768.7511179998983
+}

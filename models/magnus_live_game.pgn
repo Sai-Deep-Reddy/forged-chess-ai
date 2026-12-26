@@ -1,0 +1,8 @@
+[Event "FORGED NNUE vs Magnus Carlsen (2882) Bot"]
+[Site "https://www.chess.com/play/computer/world-champion-carlsen"]
+[Date "2026.12.26"]
+[White "FORGED NNUE (500ms)"]
+[Black "Magnus Carlsen (2882)"]
+[Result "*"]
+
+1. e4 c5 2. Na3 Nc6 3. Bb5 d5 4. d3 dxe4 5. Bxc6 bxc6 *

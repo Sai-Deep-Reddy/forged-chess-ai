@@ -1,0 +1,32 @@
+# Large datasets and training intermediates (keep models/nnue.bin!)
+data/raw/
+data/positions.bin
+data/val.bin
+data/*.exe
+
+# Training checkpoints and backups
+models/checkpoint.bin
+models/nnue_run*.bin
+models/train_log_run*.csv
+models/train_stdout.log
+
+# Binaries & build artifacts
+opponents/
+engine/engine.exe
+engine/engine
+api/engine
+trainer/train_nnue.exe
+*.exe
+*.o
+*.obj
+*.out
+public/
+
+# Python / OS / Vercel
+__pycache__/
+*.pyc
+.vercel/
+.env
+.env.*
+Thumbs.db
+.DS_Store
