@@ -680,8 +680,13 @@ class EngineManager:
             }
 
     def analyze_position(
-        self, fen: Optional[str], moves: list[str], evaluator: Optional[str] = None
+        self,
+        fen: Optional[str],
+        moves: list[str],
+        evaluator: Optional[str] = None,
+        quick_depth: int = 0,
     ) -> dict[str, Any]:
+        quick_depth = max(0, min(8, int(quick_depth or 0)))
         with self.lock:
             self._ensure_started_locked()
             actual_eval, fallback_used, fallback_reason = (
@@ -690,9 +695,39 @@ class EngineManager:
                 else (self.active_evaluator, False, None)
             )
             info = self._inspect_position_locked(fen, moves)
+            mate_white: Optional[int] = None
+            if quick_depth > 0 and info["status"] == "playing" and info["legal_moves"]:
+                self._set_position_locked(fen, moves)
+                self._send_locked(f"go depth {quick_depth}")
+                lines = self._read_until_locked(
+                    lambda ln: ln.startswith("bestmove "), timeout=6.0
+                )
+                q_cp: Optional[int] = None
+                q_mate: Optional[int] = None
+                for ln in lines:
+                    if ln.startswith("info "):
+                        m_cp = re.search(r"\bscore\s+cp\s+(-?\d+)", ln)
+                        if m_cp:
+                            q_cp = int(m_cp.group(1))
+                            q_mate = None
+                        m_mate = re.search(r"\bscore\s+mate\s+(-?\d+)", ln)
+                        if m_mate:
+                            q_mate = int(m_mate.group(1))
+                            q_cp = None
+                if info["stm"] == "b":
+                    if q_cp is not None:
+                        q_cp = -q_cp
+                    if q_mate is not None:
+                        q_mate = -q_mate
+                if q_cp is not None:
+                    info["eval_cp"] = q_cp
+                elif q_mate is not None:
+                    info["eval_cp"] = None
+                    mate_white = q_mate
             return {
                 "ok": True,
                 "evaluator": info["eval_evaluator"] or actual_eval,
+                "mate": mate_white,
                 "fallback_used": fallback_used,
                 "fallback_reason": fallback_reason,
                 **info,
@@ -951,8 +986,12 @@ class ChessHTTPHandler(http.server.BaseHTTPRequestHandler):
                 fen = validate_fen(body.get("fen"))
                 moves = validate_moves(body.get("moves"))
                 evaluator = body.get("evaluator")
+                quick_depth = body.get("quick_depth", 0)
                 res = ENGINE_MANAGER.analyze_position(
-                    fen, moves, str(evaluator) if evaluator is not None else None
+                    fen,
+                    moves,
+                    str(evaluator) if evaluator is not None else None,
+                    quick_depth=int(quick_depth) if quick_depth is not None else 0,
                 )
                 self._send_json(200, res)
                 return

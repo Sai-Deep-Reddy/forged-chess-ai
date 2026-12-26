@@ -84,8 +84,12 @@ class handler(BaseHTTPRequestHandler):
                 fen = srv.validate_fen(body.get("fen"))
                 moves = srv.validate_moves(body.get("moves"))
                 evaluator = body.get("evaluator")
+                quick_depth = body.get("quick_depth", 0)
                 res = ENGINE_MANAGER.analyze_position(
-                    fen, moves, str(evaluator) if evaluator is not None else None
+                    fen,
+                    moves,
+                    str(evaluator) if evaluator is not None else None,
+                    quick_depth=int(quick_depth) if quick_depth is not None else 0,
                 )
                 self._send_json(200, res)
                 return

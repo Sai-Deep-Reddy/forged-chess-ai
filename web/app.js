@@ -312,41 +312,57 @@
       }
     }
     play(kind) {
-      if (!this.enabled || !this.ctx) return;
-      const now = this.ctx.currentTime;
+      if (!this.enabled) return;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (!this.ctx) return;
+      if (this.ctx.state === "suspended") {
+        this.ctx.resume().then(() => this._emit(kind)).catch(() => {});
+        return;
+      }
+      this._emit(kind);
+    }
+    _emit(kind) {
+      const ctx = this.ctx;
+      const now = ctx.currentTime;
       const tone = (freq, endFreq, dur, gainPeak, type = "triangle", delay = 0) => {
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
         osc.type = type;
         osc.frequency.setValueAtTime(freq, now + delay);
         if (endFreq !== freq) {
-          osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + delay + dur);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + delay + dur);
         }
         gain.gain.setValueAtTime(0.0001, now + delay);
-        gain.gain.linearRampToValueAtTime(gainPeak, now + delay + 0.008);
+        gain.gain.linearRampToValueAtTime(gainPeak, now + delay + 0.006);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + delay + dur);
         osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect(ctx.destination);
         osc.start(now + delay);
         osc.stop(now + delay + dur + 0.02);
       };
 
       if (kind === "move") {
-        tone(190, 92, 0.075, 0.14, "triangle");
-        tone(520, 260, 0.025, 0.04, "sine");
+        // Warm wooden tap audible on laptop and phone speakers
+        tone(320, 145, 0.085, 0.24, "triangle");
+        tone(760, 340, 0.032, 0.10, "sine");
       } else if (kind === "capture") {
-        tone(250, 75, 0.095, 0.18, "triangle");
-        tone(900, 320, 0.04, 0.065, "square");
+        tone(360, 110, 0.105, 0.28, "triangle");
+        tone(1050, 380, 0.045, 0.12, "square");
       } else if (kind === "castle") {
-        tone(185, 88, 0.07, 0.13, "triangle", 0);
-        tone(210, 96, 0.07, 0.12, "triangle", 0.085);
+        tone(310, 140, 0.075, 0.23, "triangle", 0);
+        tone(340, 155, 0.075, 0.22, "triangle", 0.09);
+        tone(740, 330, 0.028, 0.09, "sine", 0);
+        tone(780, 360, 0.028, 0.09, "sine", 0.09);
       } else if (kind === "check") {
-        tone(330, 220, 0.16, 0.11, "sine");
-        tone(660, 440, 0.12, 0.05, "triangle");
+        tone(440, 290, 0.16, 0.22, "sine");
+        tone(880, 560, 0.11, 0.10, "triangle");
       } else if (kind === "gameover") {
-        tone(294, 294, 0.28, 0.09, "sine", 0);
-        tone(370, 370, 0.28, 0.08, "sine", 0.09);
-        tone(440, 440, 0.42, 0.09, "sine", 0.18);
+        tone(294, 294, 0.28, 0.18, "sine", 0);
+        tone(370, 370, 0.28, 0.16, "sine", 0.09);
+        tone(440, 440, 0.42, 0.18, "sine", 0.18);
       }
     }
   }
@@ -1237,16 +1253,23 @@
     }
   }
 
-  async function syncPosition(epoch, evaluator = null, updateEval = true) {
-    const res = await apiPost("/api/position", { moves: state.moves, evaluator });
+  async function syncPosition(epoch, evaluator = null, updateEval = true, quickDepth = 0) {
+    const payload = { moves: state.moves, evaluator };
+    if (quickDepth > 0) payload.quick_depth = quickDepth;
+    const res = await apiPost("/api/position", payload);
     if (epoch !== state.gameEpoch) return null;
     state.legalMoves = res.legal_moves || [];
     state.status = res.status || "playing";
     state.stm = res.stm || (state.moves.length % 2 === 0 ? "w" : "b");
     state.inCheck = Boolean(res.in_check);
-    if (updateEval && res.eval_cp !== null && res.eval_cp !== undefined) {
-      state.evalCp = res.eval_cp;
-      state.mate = null;
+    if (updateEval) {
+      if (res.mate !== null && res.mate !== undefined) {
+        state.mate = res.mate;
+        state.evalCp = null;
+      } else if (res.eval_cp !== null && res.eval_cp !== undefined) {
+        state.evalCp = res.eval_cp;
+        state.mate = null;
+      }
     }
     if (res.eval_evaluator) state.activeEvaluator = res.eval_evaluator;
     return res;
@@ -1267,22 +1290,28 @@
     state.lastMove = { from: uci.slice(0, 2), to: uci.slice(2, 4) };
     state.stm = state.stm === "w" ? "b" : "w";
 
+    // Play crisp move/capture/castle sound immediately on user input
+    const optimisticCheck = isKingInCheckOnBoard(applied.board, state.stm);
+    playSoundForApplied(applied, optimisticCheck, "playing");
+
     // Temporary SAN (refined after server confirms checkmate/check)
     const sanIdx = state.sanMoves.length;
     state.sanMoves.push(uciToSan(prevBoard, uci, prevLegal));
     render();
 
     try {
-      // Keep the last deep search eval while the engine calculates its reply
-      // (avoid flashing 0-depth static eval spikes during captures/trades).
+      // Fast depth-6 eval (~10-40ms) updates the eval bar immediately on blunders
+      // (like Chess.com) without flashing 0-depth material spikes on normal trades.
       const willSearch = state.mode !== "watch";
-      const pos = await syncPosition(epoch, null, !willSearch);
+      const pos = await syncPosition(epoch, null, true, willSearch ? 6 : 0);
       if (!pos) return;
       state.sanMoves[sanIdx] = uciToSan(prevBoard, uci, prevLegal, {
         isCheck: pos.in_check,
         isCheckmate: pos.status === "checkmate",
       });
-      playSoundForApplied(applied, pos.in_check, pos.status);
+      if (pos.status !== "playing") {
+        sound.play("gameover");
+      }
       render();
 
       if (state.status === "playing" && willSearch) {
