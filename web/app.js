@@ -990,9 +990,20 @@
       el.movesTbody.appendChild(tr);
     }
 
-    if (activeCell) {
-      activeCell.scrollIntoView({ block: "nearest" });
-    } else if (ply === 0) {
+    if (activeCell && el.movesScroll) {
+      // Scroll ONLY inside .moves-scroll — never use scrollIntoView(), which
+      // scrolls the entire mobile viewport down and pushes the board off-screen.
+      const container = el.movesScroll;
+      const cRect = container.getBoundingClientRect();
+      const aRect = activeCell.getBoundingClientRect();
+      const relTop = aRect.top - cRect.top + container.scrollTop;
+      const relBottom = relTop + aRect.height;
+      if (relTop < container.scrollTop) {
+        container.scrollTop = relTop;
+      } else if (relBottom > container.scrollTop + container.clientHeight) {
+        container.scrollTop = relBottom - container.clientHeight;
+      }
+    } else if (ply === 0 && el.movesScroll) {
       el.movesScroll.scrollTop = 0;
     }
   }
